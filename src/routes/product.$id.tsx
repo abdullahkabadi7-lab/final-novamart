@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Heart, Minus, Plus, RefreshCw, ShieldCheck, ShoppingBag, Star, Truck } from "lucide-react";
-import { getProduct, getRelated } from "@/data/products";
+import { getProduct, getRelated, type Product } from "@/data/products";
 import { ProductCard } from "@/components/product-card";
 import { useShop } from "@/store/shop-store";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/product/$id")({
 });
 
 function ProductPage() {
-  const { product } = Route.useLoaderData();
+  const { product } = Route.useLoaderData() as { product: Product };
   const related = getRelated(product);
   const { addToCart, toggleWishlist, inWishlist } = useShop();
   const [activeImage, setActiveImage] = useState(product.image);
