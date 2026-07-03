@@ -84,8 +84,18 @@
   --muted: oklch(0.27 0.04 260);
   --muted-foreground: oklch(0.75 0.02 257);
   --accent: oklch(0.74 0.13 215);
+  --accent-foreground: oklch(0.18 0.04 265);
+  --destructive: oklch(0.70 0.20 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --success: oklch(0.65 0.15 145);
+  --success-foreground: oklch(0.18 0.04 265);
+  --sale: oklch(0.70 0.20 25);
+  --sale-foreground: oklch(0.99 0 0);
+  --dark: oklch(0.18 0.04 265);
+  --dark-foreground: oklch(0.99 0 0);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.70 0.18 264);
 }
 
 @layer base {
@@ -111,6 +121,10 @@
   background: color-mix(in oklab, white 70%, transparent);
   backdrop-filter: blur(18px) saturate(160%);
   border: 1px solid color-mix(in oklab, white 50%, transparent);
+}
+.dark .glass {
+  background: color-mix(in oklab, black 70%, transparent);
+  border: 1px solid color-mix(in oklab, black 50%, transparent);
 }
 
 @utility gradient-brand {

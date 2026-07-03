@@ -76,7 +76,7 @@ function Hero() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               to="/shop"
-              className="group inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 text-sm font-bold text-dark shadow-elevated transition hover:scale-[1.02]"
+              className="group inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 text-sm font-bold text-[oklch(0.18_0.04_265)] shadow-elevated transition hover:scale-[1.02]"
             >
               Shop the edit
               <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
@@ -284,7 +284,7 @@ function FlashSale() {
             </div>
             <Link
               to="/shop"
-              className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-bold text-dark transition hover:scale-[1.02]"
+              className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-bold text-[oklch(0.18_0.04_265)] transition hover:scale-[1.02]"
             >
               Shop the sale
               <ArrowRight className="h-4 w-4" />
@@ -455,7 +455,7 @@ function Newsletter() {
             />
             <button
               type="submit"
-              className="h-14 rounded-full bg-white px-7 text-sm font-bold text-foreground transition hover:scale-[1.02]"
+              className="h-14 rounded-full bg-white px-7 text-sm font-bold text-[oklch(0.18_0.04_265)] transition hover:scale-[1.02]"
             >
               {sent ? "Subscribed!" : "Subscribe"}
             </button>

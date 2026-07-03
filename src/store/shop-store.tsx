@@ -9,15 +9,26 @@ export interface CartItem {
   size?: string;
 }
 
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  avatarColor: string;
+}
+
 interface ShopContextValue {
   cart: CartItem[];
   wishlist: string[];
+  user: User | null;
   addToCart: (id: string, opts?: { qty?: number; color?: string; size?: string; silent?: boolean }) => void;
   removeFromCart: (id: string) => void;
   updateQty: (id: string, qty: number) => void;
   clearCart: () => void;
   toggleWishlist: (id: string) => void;
   inWishlist: (id: string) => boolean;
+  login: (email: string, password: string) => void;
+  signup: (name: string, email: string, password: string) => void;
+  logout: () => void;
   cartCount: number;
   cartSubtotal: number;
   resolvedCart: (CartItem & { product: Product })[];
@@ -25,19 +36,32 @@ interface ShopContextValue {
 
 const ShopContext = createContext<ShopContextValue | null>(null);
 
-const STORAGE = { cart: "novamart:cart", wish: "novamart:wishlist" };
+const STORAGE = { 
+  cart: "novamart:cart", 
+  wish: "novamart:wishlist", 
+  user: "novamart:user",
+  users: "novamart:users"
+};
+
+const AVATAR_COLORS = [
+  "#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4", 
+  "#FFEAA7", "#DDA0DD", "#98D8C8", "#F7DC6F"
+];
 
 export function ShopProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [user, setUser] = useState<User | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
       const c = localStorage.getItem(STORAGE.cart);
       const w = localStorage.getItem(STORAGE.wish);
+      const u = localStorage.getItem(STORAGE.user);
       if (c) setCart(JSON.parse(c));
       if (w) setWishlist(JSON.parse(w));
+      if (u) setUser(JSON.parse(u));
     } catch {}
     setHydrated(true);
   }, []);
@@ -48,6 +72,60 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (hydrated) localStorage.setItem(STORAGE.wish, JSON.stringify(wishlist));
   }, [wishlist, hydrated]);
+  useEffect(() => {
+    if (hydrated) {
+      if (user) localStorage.setItem(STORAGE.user, JSON.stringify(user));
+      else localStorage.removeItem(STORAGE.user);
+    }
+  }, [user, hydrated]);
+
+  const getUsers = useCallback(() => {
+    try {
+      const users = localStorage.getItem(STORAGE.users);
+      return users ? JSON.parse(users) : [];
+    } catch {
+      return [];
+    }
+  }, []);
+
+  const saveUsers = useCallback((users: User[]) => {
+    localStorage.setItem(STORAGE.users, JSON.stringify(users));
+  }, []);
+
+  const login = useCallback((email: string, _password: string) => {
+    const users = getUsers();
+    const existingUser = users.find((u: User) => u.email === email);
+    if (existingUser) {
+      setUser(existingUser);
+      toast.success("Logged in successfully!", { description: `Welcome back, ${existingUser.name}!` });
+    } else {
+      toast.error("Account not found", { description: "Please sign up first" });
+    }
+  }, [getUsers]);
+
+  const signup = useCallback((name: string, email: string, _password: string) => {
+    const users = getUsers();
+    const existingUser = users.find((u: User) => u.email === email);
+    if (existingUser) {
+      toast.error("Account already exists", { description: "Please login instead" });
+      return;
+    }
+    const newUser: User = {
+      id: Date.now().toString(),
+      name,
+      email,
+      avatarColor: AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)]
+    };
+    const updatedUsers = [...users, newUser];
+    saveUsers(updatedUsers);
+    setUser(newUser);
+    toast.success("Account created successfully!", { description: `Welcome, ${name}!` });
+  }, [getUsers, saveUsers]);
+
+  const logout = useCallback(() => {
+    setUser(null);
+    toast("Logged out successfully");
+  }, []);
 
   const addToCart: ShopContextValue["addToCart"] = useCallback((id, opts = {}) => {
     const { qty = 1, color, size, silent } = opts;
@@ -109,12 +187,16 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const value: ShopContextValue = {
     cart,
     wishlist,
+    user,
     addToCart,
     removeFromCart,
     updateQty,
     clearCart,
     toggleWishlist,
     inWishlist,
+    login,
+    signup,
+    logout,
     cartCount,
     cartSubtotal,
     resolvedCart,

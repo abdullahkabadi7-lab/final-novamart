@@ -42,10 +42,11 @@ function ProductPage() {
   const related = getRelated(product);
   const { addToCart, toggleWishlist, inWishlist } = useShop();
   const [activeImage, setActiveImage] = useState(product.image);
+  const [activeImageError, setActiveImageError] = useState(false);
+  const [galleryErrors, setGalleryErrors] = useState<Record<number, boolean>>({});
   const [color, setColor] = useState(product.colors[0]?.name);
   const [size, setSize] = useState(product.sizes?.[2] ?? product.sizes?.[0]);
   const [qty, setQty] = useState(1);
-  const [zoom, setZoom] = useState({ x: 50, y: 50, on: false });
 
   const liked = inWishlist(product.id);
   const off =
@@ -53,56 +54,69 @@ function ProductPage() {
       ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
       : 0;
 
+  const allImages = [product.image, ...product.gallery];
+  const validImages = allImages.filter((_, i) => !galleryErrors[i]);
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <Breadcrumbs items={[{ label: "Shop", to: "/shop" }, { label: product.category, to: "/shop" }, { label: product.name }]} />
 
       <div className="mt-8 grid gap-12 lg:grid-cols-[1.1fr_1fr]">
         <div className="flex flex-col gap-4">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.45 }}
-            className="relative aspect-square overflow-hidden rounded-[2rem] bg-muted shadow-card"
-            onMouseMove={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              setZoom({
-                x: ((e.clientX - r.left) / r.width) * 100,
-                y: ((e.clientY - r.top) / r.height) * 100,
-                on: true,
-              });
-            }}
-            onMouseLeave={() => setZoom((z) => ({ ...z, on: false }))}
-          >
-            <img
-              src={activeImage}
-              alt={product.name}
-              className="size-full object-cover transition-transform duration-300"
-              style={{
-                transform: zoom.on ? `scale(1.8)` : "scale(1)",
-                transformOrigin: `${zoom.x}% ${zoom.y}%`,
-              }}
-            />
-            {off > 0 && (
-              <span className="absolute left-5 top-5 rounded-full bg-sale px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-sale-foreground">
-                -{off}% off
-              </span>
-            )}
-          </motion.div>
-          <div className="grid grid-cols-4 gap-3">
-            {[product.image, ...product.gallery].slice(0, 4).map((src, i) => (
-              <button
-                key={i}
-                onClick={() => setActiveImage(src)}
-                className={cn(
-                  "aspect-square overflow-hidden rounded-2xl bg-muted ring-2 transition",
-                  activeImage === src ? "ring-foreground" : "ring-transparent hover:ring-border",
-                )}
-              >
-                <img src={src} alt={`${product.name} view ${i + 1}`} loading="lazy" className="size-full object-cover" />
-              </button>
-            ))}
-          </div>
+          {!activeImageError && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.45 }}
+              className="relative aspect-square overflow-hidden rounded-[2rem] bg-muted shadow-card"
+            >
+              <img
+                src={activeImage}
+                alt={product.name}
+                className="size-full object-cover"
+                onError={() => setActiveImageError(true)}
+              />
+              {off > 0 && (
+                <span className="absolute left-5 top-5 rounded-full bg-sale px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-sale-foreground">
+                  -{off}% off
+                </span>
+              )}
+            </motion.div>
+          )}
+          {validImages.length > 0 && (
+            <div className="grid grid-cols-4 gap-3">
+              {allImages.slice(0, 4).map((src, i) => (
+                !galleryErrors[i] && (
+                  <button
+                    key={i}
+                    onClick={() => {
+                      setActiveImage(src);
+                      setActiveImageError(false);
+                    }}
+                    className={cn(
+                      "aspect-square overflow-hidden rounded-2xl bg-muted ring-2 transition",
+                      activeImage === src ? "ring-foreground" : "ring-transparent hover:ring-border",
+                    )}
+                  >
+                    <img
+                      src={src}
+                      alt={`${product.name} view ${i + 1}`}
+                      loading="lazy"
+                      className="size-full object-cover"
+                      onError={() => {
+                        setGalleryErrors(prev => ({ ...prev, [i]: true }));
+                        if (activeImage === src) {
+                          const nextValid = allImages.find((_, idx) => idx !== i && !galleryErrors[idx]);
+                          if (nextValid) setActiveImage(nextValid);
+                          else setActiveImageError(true);
+                        }
+                      }}
+                    />
+                  </button>
+                )
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col">

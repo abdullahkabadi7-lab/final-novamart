@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { Heart, ShoppingBag, Star } from "lucide-react";
@@ -13,6 +14,7 @@ interface Props {
 export function ProductCard({ product, index = 0 }: Props) {
   const { toggleWishlist, inWishlist, addToCart } = useShop();
   const liked = inWishlist(product.id);
+  const [imageError, setImageError] = useState(false);
   const off =
     product.originalPrice && product.originalPrice > product.price
       ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
@@ -31,16 +33,19 @@ export function ProductCard({ product, index = 0 }: Props) {
         params={{ id: product.id }}
         className="relative block overflow-hidden rounded-3xl bg-muted shadow-card hover-lift"
       >
-        <div className="aspect-[4/5] w-full overflow-hidden">
-          <img
-            src={product.image}
-            alt={product.name}
-            loading="lazy"
-            width={600}
-            height={750}
-            className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-          />
-        </div>
+        {!imageError && (
+          <div className="aspect-[4/5] w-full overflow-hidden">
+            <img
+              src={product.image}
+              alt={product.name}
+              loading="lazy"
+              width={600}
+              height={750}
+              className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+              onError={() => setImageError(true)}
+            />
+          </div>
+        )}
 
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1.5">
