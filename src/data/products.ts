@@ -202,32 +202,7 @@ export const products: Product[] = [
       { label: "Finish", value: "Acoustic mesh" },
     ],
   },
-  {
-    id: "wool-coat",
-    name: "Drape Wool Long Coat",
-    brand: "Atelier Nord",
-    category: "Fashion",
-    price: 389,
-    originalPrice: 480,
-    rating: 4.8,
-    reviews: 221,
-    inStock: true,
-    colors: [
-      { name: "Camel", hex: "#b88a5e" },
-      { name: "Charcoal", hex: "#2c2c2c" },
-    ],
-    sizes: ["XS", "S", "M", "L"],
-    image: u("1591047139756-eedd92d5b8be"),
-    gallery: [u("1591047139756-eedd92d5b8be"), u("1539109136881-3be0616acf4b"), u("1525507119028-ed4c629a60a3")],
-    description:
-      "Tailored from a 70% virgin wool blend with a fluid drape and notched lapels. Fully lined in cupro.",
-    specs: [
-      { label: "Fabric", value: "70% Wool blend" },
-      { label: "Lining", value: "100% Cupro" },
-      { label: "Fit", value: "Oversized" },
-      { label: "Care", value: "Dry clean" },
-    ],
-  },
+
   {
     id: "leather-loafers",
     name: "Soho Leather Loafers",
@@ -530,7 +505,7 @@ export const products: Product[] = [
 
 export const categories: { name: Category; image: string; count: number }[] = [
   { name: "Electronics", image: u("1593344484962-796055d4a3a4"), count: 3 },
-  { name: "Fashion", image: u("1490481651871-ab68de25d43d"), count: 4 },
+  { name: "Fashion", image: u("1490481651871-ab68de25d43d"), count: 3 },
   { name: "Shoes", image: u("1460353581641-37baddab0fa2"), count: 3 },
   { name: "Accessories", image: u("1591348278863-a8fb3887e2aa"), count: 5 },
   { name: "Home Decor", image: u("1493663284031-b7e3aefcae8e"), count: 5 },
